@@ -10,9 +10,16 @@ export const readText = (fileUrl: URL | string): string => {
   }
 }
 
-export const parseNumbers = (fileUrl: URL | string): number[] =>
+export const readLines = (fileUrl: URL | string): string[] =>
   readText(fileUrl)
     .split(/\r?\n/)
+    .filter((line) => line !== '')
+
+export const parseNumbers = (fileUrl: URL | string): number[] =>
+  readLines(fileUrl)
     .filter((line) => line.trim() !== '')
     .map(Number)
     .filter(Number.isFinite)
+
+export const parseGrid = <T extends string = string>(fileUrl: URL | string): T[][] =>
+  readLines(fileUrl).map((line) => [...line] as T[])
