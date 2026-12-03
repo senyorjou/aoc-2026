@@ -18,44 +18,59 @@ const nextTreeInRow = (row: number, fromCol: number): TreeMatch => {
   return [undefined, false]
 }
 
-const bottomLeft = (row: number, col: number, side: number): boolean =>
-  isTree(row + side, col)
+const bottomLeft = (row: number, col: number, deltaRow: number, deltaCol: number): boolean =>
+  isTree(row + deltaCol, col - deltaRow)
 
-const bottomRight = (row: number, col: number, side: number): boolean =>
-  isTree(row + side, col + side)
+const bottomRight = (row: number, col: number, deltaRow: number, deltaCol: number): boolean =>
+  isTree(row + deltaRow + deltaCol, col + deltaCol - deltaRow)
 
-/** Count all squares having `(row, col)` as their top-left `#` corner. */
-const findSquares = (row: number, col: number): number => {
+// Count squares with topmost-leftmost corner `A` at `(row, col)`
+// A   B
+//:w
+// C   D
+//    A ----+dr, +dc---- B
+//    |                  |
+//    +dc, -dr      +dc, -dr
+//    |                  |
+//    C ----+dr, +dc---- D
+const findSquares = (row: number, col: number, allowRotated: boolean): number => {
   let count = 0
-  let fromCol = col + 1
+  const maxRow = allowRotated ? grid.length : row + 1
 
-  while (true) {
-    const [nextCol, found] = nextTreeInRow(row, fromCol)
+  // iterate all rown on the rigth of corner A
+  for (let cornerBRow = row; cornerBRow < maxRow; cornerBRow++) {
+    const deltaRow = cornerBRow - row
+    let fromCol = col + 1
 
-    if (!found) return count
-
-    const side = nextCol - col
-    if (bottomLeft(row, col, side) && bottomRight(row, col, side)) {
-      count += 1
+    while (true) {
+      const [cornerBCol, found] = nextTreeInRow(cornerBRow, fromCol)
+      if (!found) break
+      const deltaCol = cornerBCol - col
+      if (bottomLeft(row, col, deltaRow, deltaCol) && bottomRight(row, col, deltaRow, deltaCol)) {
+        count += 1
+      }
+      fromCol = cornerBCol + 1
     }
-    fromCol = nextCol + 1
   }
+
+  return count
 }
 
 console.log(grid.length, grid[0]?.length)
 
-const solve = () => {
+const solve = (allowRotated: boolean): number => {
   let total = 0
 
   for (const [row, line] of grid.entries()) {
     for (const [col] of line.entries()) {
       if (!isTree(row, col)) continue
-      total += findSquares(row, col)
+      total += findSquares(row, col, allowRotated)
     }
   }
 
-  console.log(`Total squares: ${total}`)
+  return total
 }
 
-solve()
+console.log(`Part 1: ${solve(false)}`)
+console.log(`Part 2: ${solve(true)}`)
 
